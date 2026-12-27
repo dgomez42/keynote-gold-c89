@@ -13,6 +13,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "kgmm.h"
+#include "kg_rs.h"
 #include "kg_rt.h"
 #include "kg_image.h"
 
@@ -25,6 +26,9 @@
 struct kgmm {
     /* saved engine machine state while another instance is active */
     struct kg_ctx *ctx;
+    struct kg_rs_state rs;      /* speed split state (kg_rs.c) */
+    unsigned char rc[16]; int rcn;  /* a rate command being read */
+    long rq[64]; int rqh, rqn;      /* frame factors waiting for their mark */
     /* protocol interpreter state (was per-VM state in the VxD) */
     unsigned char count, mode, b2;
     unsigned acc;
@@ -57,6 +61,10 @@ static void fire_mark(kgmm_t *k)
 static void on_mark(void *user, unsigned value, kg_u32 pos)
 {
     kgmm_t *k = (kgmm_t *)user;
+    if (value == KG_RS_MARK && k->rqn) {          /* speed split: the rate change is reached */
+        kg_rs_set(k->rq[k->rqh]); k->rqh = (k->rqh + 1) % 64; k->rqn--;
+        return;
+    }
     if (k->warming) return;
     if (k->nmarks == KG_MAX_MARKS) fire_mark(k);          /* never expected */
     k->marks[k->nmarks].pos = (unsigned long)pos;
@@ -104,8 +112,9 @@ static void sink(void *user, const unsigned char *pcm, long nbytes)
 static int activate(kgmm_t *k)
 {
     if (active == k) return 1;
-    if (active) kg_rt_save(active->ctx);
+    if (active) { kg_rt_save(active->ctx); kg_rs_save(&active->rs); }
     kg_rt_load(k->ctx);
+    kg_rs_load(&k->rs);
     active = k;
     kgrt.pcm_sink = sink;
     kgrt.mark_sink = on_mark;
@@ -129,6 +138,7 @@ static int engine_reset(kgmm_t *k)
     k->count = 0; k->mode = 0; k->b2 = 0; k->acc = 0;
     k->nmarks = 0; k->delivered = 0; k->produced = 0; k->aborted = 0;
     k->err[0] = 0;
+    kg_rs_init(&k->rs); kg_rs_load(&k->rs); k->rcn = 0; k->rqh = k->rqn = 0;
     if (kg_rt_pristine_valid()) {
         if (!kg_rt_pristine_load()) return KGMM_ENOMEM;
         return KGMM_OK;
@@ -152,7 +162,7 @@ kgmm_t *kgmm_create(void)
     if (!k) return 0;
     k->ctx = kg_rt_newctx();
     if (!k->ctx) { free(k); return 0; }
-    if (active) kg_rt_save(active->ctx);
+    if (active) { kg_rt_save(active->ctx); kg_rs_save(&active->rs); }
     kg_rt_load(k->ctx);
     active = k;
     if (engine_reset(k) != KGMM_OK) { kgmm_destroy(k); return 0; }
@@ -378,7 +388,7 @@ static int proto_byte(kgmm_t *k, unsigned char c)
     return queue_put(c);
 }
 
-int kgmm_write_byte(kgmm_t *k, unsigned char b)
+static int raw_write_byte(kgmm_t *k, unsigned char b)
 {
     int r;
     if (!k) return KGMM_EINVAL;
@@ -392,6 +402,57 @@ int kgmm_write_byte(kgmm_t *k, unsigned char b)
     r = proto_byte(k, b);
     if (check_fault(k)) return KGMM_EFAULT;
     return r;
+}
+
+/* Speed split (kg_rs.c): a text rate command "[rN]" or "[Nr]" goes to the engine
+   as the rate the phonetics speak at ([r0]..[r150]) and sets the synthesiser's
+   frame factor for the rest.  Bytes of a possible command are held back until it
+   is complete or turns out not to be one; protocol command bytes pass as they are. */
+static int flush_rc(kgmm_t *k)
+{
+    int i, r = KGMM_OK;
+    for (i = 0; i < k->rcn && r >= 0; i++) r = raw_write_byte(k, k->rc[i]);
+    k->rcn = 0;
+    return r;
+}
+static int rc_match(const unsigned char *p, int n, int *val, int *done)
+{
+    int i = 1, dig = 0, neg = 0, rfirst = 0;
+    long v = 0;
+    *done = 0;
+    if (n < 1 || p[0] != '[') return 0;
+    if (n == 1) return 1;
+    if (p[1] == 'r' || p[1] == 'R') { rfirst = 1; i = 2; }
+    if (i < n && p[i] == '-') { neg = 1; i++; }
+    while (i < n && p[i] >= '0' && p[i] <= '9') { if (++dig > 5) return 0; v = v * 10 + (p[i++] - '0'); }
+    if (i == n) return 1;
+    if (!dig) return 0;
+    if (!rfirst) { if (p[i] != 'r' && p[i] != 'R') return 0; i++; if (i == n) return 1; }
+    if (p[i] != ']' || i != n - 1) return 0;
+    *val = (int)(neg ? -v : v); *done = 1;
+    return 1;
+}
+int kgmm_write_byte(kgmm_t *k, unsigned char b)
+{
+    int v, done, r;
+    if (!k) return KGMM_EINVAL;
+    if (k->rcn == 0 && (b != '[' || k->count != 0)) return raw_write_byte(k, b);
+    k->rc[k->rcn++] = b;
+    if (!rc_match(k->rc, k->rcn, &v, &done)) return flush_rc(k);
+    if (!done) return KGMM_OK;
+    {
+        char out[24];
+        int rfirst = k->rc[1] == 'r' || k->rc[1] == 'R', i;
+        long q;
+        int rp = kg_rs_map(v, &q);
+        /* the factor rides on a private index mark, which the synthesiser reaches
+           exactly where the command stands in the text */
+        if (k->rqn < 64) { k->rq[(k->rqh + k->rqn) % 64] = q; k->rqn++; }
+        sprintf(out, rfirst ? "[i%d][r%d]" : "[i%d][%dr]", KG_RS_MARK, rp);
+        k->rcn = 0;
+        for (i = 0; out[i]; i++) if ((r = raw_write_byte(k, (unsigned char)out[i])) < 0) return r;
+    }
+    return KGMM_OK;
 }
 
 int kgmm_can_write(kgmm_t *k)

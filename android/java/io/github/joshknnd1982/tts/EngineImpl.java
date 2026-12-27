@@ -122,7 +122,7 @@ public final class EngineImpl extends Engine {
 			NativeEngine.config(h, CFG_JOIN, 0);
 			NativeEngine.setVolume(h, number(prefs, VOLUME));
 			NativeEngine.set(h, LANGUAGE, voice.language);
-			NativeEngine.set(h, SPEED, clamp((int) Math.round(NativeEngine.scale(0, number(prefs, RATE)) * Math.max(rate, 1) / 100.0), 37, 364));
+			NativeEngine.set(h, SPEED, clamp((int) Math.round(NativeEngine.scale(0, number(prefs, RATE)) * Math.max(rate, 1) / 100.0), 13, 549));
 			NativeEngine.set(h, PITCH, clamp((int) Math.round(NativeEngine.scale(1, number(prefs, PITCH_SETTING)) * Math.max(pitch, 1) / 100.0), 43, 600));
 			NativeEngine.set(h, INFLECTION, NativeEngine.scale(2, number(prefs, INFLECTION_SETTING)));
 			NativeEngine.set(h, HEAD, Integer.parseInt(choice(prefs, HEAD_SIZE)));

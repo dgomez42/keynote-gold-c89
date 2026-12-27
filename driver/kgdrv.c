@@ -47,7 +47,7 @@ static void unlock(void) { pthread_mutex_unlock(&engine_lock); }
 #define MAX_LEAD     5512    /* never trim more than this (0.5 s) before a sound */
 #define MAXBLOCK     8192
 #define FIRST_MARK   2       /* the engine emits marks 0 and 1 itself */
-#define LAST_MARK    255
+#define LAST_MARK    254     /* 255 carries rate changes (src/kg_rs.c) */
 #define IDLE_TICKS   4       /* silent ticks with no input left: the engine is done */
 #define MAX_TICKS    200000L
 
@@ -110,11 +110,14 @@ int kgd_language_lcid(int l) { return l >= 0 && l < KGMM_NUM_LANGUAGES ? langs[l
 
 static int rnd(double v) { return (int)(v < 0 ? v - 0.5 : v + 0.5); }
 
-/* [r] scales the segment durations; measured: duration of a test text relative to
-   [r0].  Short segments have a minimum, so below -90 nothing changes. */
+/* [r] scales the durations; measured: duration of a test text relative to [r0].
+   The phonetics speak between [r150] and [r0]; beyond that the synthesiser plays
+   each frame for more or fewer pitch periods (speed split, src/kg_rs.c), from
+   about 20 wpm ([r770]) to about 960 wpm ([r-82]). */
 static const struct { int r; double dur; } rate_table[] = {
-    {200, 2.700}, {100, 1.865}, {50, 1.409}, {0, 1.0}, {-25, 0.726},
-    {-50, 0.493}, {-70, 0.384}, {-90, 0.275}
+    {770, 7.940}, {500, 5.479}, {300, 3.651}, {200, 2.742}, {150, 2.285},
+    {100, 1.871}, {50, 1.421}, {0, 1.0}, {-25, 0.750}, {-50, 0.500},
+    {-70, 0.303}, {-75, 0.250}, {-82, 0.182}
 };
 #define NRATE ((int)(sizeof rate_table / sizeof rate_table[0]))
 

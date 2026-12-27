@@ -89,7 +89,7 @@ The Python side only maps NVDA's settings and commands to driver calls.
 | NVDA setting | Engine value |
 | --- | --- |
 | Voice | language 0 to 5 |
-| Rate 0 to 100 | speed 37 to 364 percent, 50 is 100 |
+| Rate 0 to 100 | speed 13 to 549 percent (about 20 to 960 wpm), 50 is 100 |
 | Pitch 0 to 100 | 43 to 320 Hz, 50 is 80 Hz |
 | Inflection 0 to 100 | -100 to 150, 50 is 0 |
 | Volume 0 to 100 | sample scaling |

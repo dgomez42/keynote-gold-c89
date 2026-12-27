@@ -50,7 +50,7 @@ typedef int (*KgdCallback)(void *user, const short *samples, int count, int mark
 /* voice settings (kgd_set); they stay until changed */
 enum {
     KGD_LANGUAGE,     /* 0..5: English, Spanish, French, German, Italian, Dutch */
-    KGD_SPEED,        /* percent of the normal speed: 37..364, default 100 */
+    KGD_SPEED,        /* percent of the normal speed: 13..549, default 100 */
     KGD_PITCH,        /* base pitch in Hz: 43..600, default 80 */
     KGD_INFLECTION,   /* pitch movement: -100 (flat) .. 150, default 0 */
     KGD_HEAD,         /* head size 1..3, default 1 */
@@ -121,7 +121,7 @@ KGD_API void kgd_set_volume(void *h, int percent);
 KGD_API int kgd_engine_text(const char *utf8, int len, int raw, int group_sep, char *out, int size);
 
 /* 0..100 scales for user interfaces, 50 = the engine's default */
-KGD_API int kgd_percent_to_speed(int percent);       /* 0: 37, 50: 100, 100: 364 */
+KGD_API int kgd_percent_to_speed(int percent);       /* 0: 13, 50: 100, 100: 549 */
 KGD_API int kgd_percent_to_pitch(int percent);       /* 0: 43 Hz, 50: 80 Hz, 100: 320 Hz */
 KGD_API int kgd_percent_to_inflection(int percent);  /* 0: -100, 50: 0, 100: 150 */
 KGD_API int kgd_percent_to_unvoiced(int percent);    /* 0: -70, 50: 0, 100: 20 */

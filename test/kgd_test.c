@@ -303,7 +303,7 @@ static void test_features(void)
     direct(0, eng, &a);
     cap_reset(&b);
     kgd_begin(h, on_drv, &b);
-    CHECK(kgd_set(h, KGD_SPEED, 203) == 0, "speed", 0, 0);       /* 1 / 0.493 */
+    CHECK(kgd_set(h, KGD_SPEED, 200) == 0, "speed", 0, 0);       /* 1 / 0.500 */
     CHECK(kgd_set(h, KGD_EXCITATION, 5) == 0 && kgd_set(h, KGD_HEAD, 2) == 0 && kgd_set(h, KGD_PITCH, 120) == 0 &&
           kgd_set(h, KGD_INFLECTION, 40) == 0 && kgd_set(h, KGD_UNVOICED, -10) == 0 &&
           kgd_set(h, KGD_ABBREV, 0) == 0 && kgd_set(h, KGD_PHRASE, 0) == 0, "settings", 0, 0);
@@ -345,7 +345,7 @@ static void test_features(void)
     direct(0, eng, &a);
     cap_reset(&b);
     kgd_begin(h, on_drv, &b);
-    kgd_text(h, "One. ", -1); kgd_set(h, KGD_SPEED, 203); kgd_text(h, "Two.", -1);
+    kgd_text(h, "One. ", -1); kgd_set(h, KGD_SPEED, 200); kgd_text(h, "Two.", -1);
     CHECK(kgd_end(h) == 0 && same(&a, &b), "a setting between joined pieces", a.n, b.n);
     kgd_set(h, KGD_SPEED, 100);
     CHECK(kgd_config(h, KGD_CFG_JOIN, 1) == 0, "join on", 0, 0);
@@ -489,7 +489,7 @@ static void test_features(void)
     kgd_config(h, KGD_CFG_RAW_COMMANDS, 0);
 
     /* scales */
-    CHECK(kgd_percent_to_speed(50) == 100 && kgd_percent_to_speed(0) == 37 && kgd_percent_to_speed(100) == 364,
+    CHECK(kgd_percent_to_speed(50) == 100 && kgd_percent_to_speed(0) == 13 && kgd_percent_to_speed(100) == 549,
           "speed scale", kgd_percent_to_speed(0), kgd_percent_to_speed(100));
     CHECK(kgd_percent_to_pitch(50) == 80 && kgd_percent_to_pitch(0) == 43 && kgd_percent_to_pitch(75) == 160 &&
           kgd_percent_to_pitch(100) == 320, "pitch scale", kgd_percent_to_pitch(0), kgd_percent_to_pitch(100));

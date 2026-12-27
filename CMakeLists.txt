@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 project(kgmm C)
 
 file(GLOB KGMM_ENGINE_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/kg_k*.c)
-set(KGMM_RUNTIME_SRC src/kgmm.c src/kg_rt.c src/kg_alu.c src/kg_image.c)
+set(KGMM_RUNTIME_SRC src/kgmm.c src/kg_rt.c src/kg_alu.c src/kg_image.c src/kg_rs.c)
 
 add_library(kgmm ${KGMM_ENGINE_SRC} ${KGMM_RUNTIME_SRC})
 target_include_directories(kgmm PUBLIC include PRIVATE src)

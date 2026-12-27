@@ -1,6 +1,7 @@
 /* Generated from the original Keynote Gold Multimedia machine code of KNGMM.DLL
  * by gen.py.  Do not edit: regenerate instead. */
 #include "kg_cpu.h"
+#include "kg_rs.h"   /* speed split hooks (hand-added) */
 
 /* KNGMM code segment 1, chunks 24-35 */
 
@@ -16,6 +17,7 @@ int kg_c0098_24(void)
     KG_T(0x8fe8) t=(R[5]&0xffffUL); PUSH16(t); /* push bp */
     KG_T(0x8fe9) R[5]=(R[5]&0xffff0000UL)|(((R[4]&0xffffUL))&0xffffUL); /* mov bp, sp */
     KG_T(0x8feb) t=(unsigned long)SR[3]; PUSH16(t); /* push ds */
+    kg_rs_reset();
     KG_T(0x8fec) WD(SB[3]+0x31eaUL,0xa396UL); /* mov dds:[0x31ea], 0xa396 */
     KG_T(0x8ff5) WD(SB[3]+0x31f2UL,0x0UL); /* mov dds:[0x31f2], 0x0 */
     KG_T(0x8ffe) WW(SB[3]+0x31f0UL,(unsigned long)SR[3]); /* mov wds:[0x31f0], ds */
@@ -71,6 +73,7 @@ int kg_c0098_24(void)
     KG_T(0x90af) u=((R[5]&0xffffUL)-1)&0xffffUL; OF=u==(0x8000UL-1); AF=(u&0xf)==0xf; ZF=(u)==0; SF=((u)&0x8000UL)!=0; PF=PAR(u); R[5]=(R[5]&0xffff0000UL)|((u)&0xffffUL); /* dec bp */
     KG_T(0x90b0) POP16(t); POP16(v); FARJMP(v,t); return 0; /* retf  */
  L_90b1:
+    kg_rs_pre();
     KG_T(0x90b1) t=RW(SB[2]+((R[5]+0xaUL)&0xffffUL)); v=RW(SB[2]+((((R[5]+0xaUL)&0xffffUL)+2)&0xffffUL)); LSEG(0,v); R[3]=(R[3]&0xffff0000UL)|((t)&0xffffUL); /* les bx, dss:[bp+0xa] */
     KG_T(0x90b4) R[0]=(R[0]&0xffffff00UL)|((RB(SB[0]+((R[3])&0xffffUL)))&0xffUL); /* mov al, bes:[bx] */
     KG_T(0x90b7) R[0]=(R[0]&0xffff00ffUL)|(((0x0UL)&0xffUL)<<8); /* mov ah, 0x0 */
@@ -139,6 +142,7 @@ int kg_c0098_24(void)
     KG_T(0x919f) t=R[0]; w=(0x1UL&0x1fUL); u=SHL32(t,w); R[0]=(u)&0xffffffffUL;  CF=kg_lastcf; /* shl eax, 0x1 */
     KG_T(0x91a2) WD(SB[3]+0x319aUL,R[0]); /* mov dds:[0x319a], eax */
     KG_T(0x91a6) R[0]=(R[0]&0xffff0000UL)|((0x1UL)&0xffffUL); /* mov ax, 0x1 */
+    kg_rs_post();
     KG_T(0x91a9) R[4]=(R[4]&0xffff0000UL)|((((R[5]+0xfffeUL)&0xffffUL))&0xffffUL); /* lea sp, wss:[bp+0xfffe] */
     KG_T(0x91ac) POP16(t); LSEG(3,t); /* pop ds */
     KG_T(0x91ad) POP16(t); R[5]=(R[5]&0xffff0000UL)|((t)&0xffffUL); /* pop bp */
@@ -407,6 +411,7 @@ int kg_c0098_25(void)
  L_94d3:
     KG_T(0x94d3) R[0]=(RD(SB[3]+0x3196UL))&0xffffffffUL; /* mov eax, dds:[0x3196] */
     KG_T(0x94d7) t=RD(SB[3]+0x31f2UL); v=R[0]; u=(t-v)&0xffffffffUL; CF=t<v; WD(SB[3]+0x31f2UL,u); /* sub dds:[0x31f2], eax */
+    kg_rs_period();
     KG_T(0x94dc) u=(RD(SB[3]+0x3192UL)-1)&0xffffffffUL; OF=u==(0x80000000UL-1); AF=(u&0xf)==0xf; ZF=(u)==0; SF=((u)&0x80000000UL)!=0; PF=PAR(u); WD(SB[3]+0x3192UL,u); /* dec dds:[0x3192] */
     KG_T(0x94e1) if ((ZF||(SF!=OF))) goto L_94e6; /* jcc 0x94e6 */
     KG_T(0x94e3) { IP=0x921b; return 1; } /* jmp 0x921b */
@@ -628,6 +633,7 @@ int kg_c0098_26(void)
  L_97da:
     KG_T(0x97da) R[0]=(RD(SB[3]+0x3196UL))&0xffffffffUL; /* mov eax, dds:[0x3196] */
     KG_T(0x97de) t=RD(SB[3]+0x31f2UL); v=R[0]; u=(t-v)&0xffffffffUL; CF=t<v; WD(SB[3]+0x31f2UL,u); /* sub dds:[0x31f2], eax */
+    kg_rs_period();
     KG_T(0x97e3) u=(RD(SB[3]+0x3192UL)-1)&0xffffffffUL; OF=u==(0x80000000UL-1); AF=(u&0xf)==0xf; ZF=(u)==0; SF=((u)&0x80000000UL)!=0; PF=PAR(u); WD(SB[3]+0x3192UL,u); /* dec dds:[0x3192] */
     KG_T(0x97e8) if ((ZF||(SF!=OF))) goto L_97ed; /* jcc 0x97ed */
     KG_T(0x97ea) { IP=0x9512; return 1; } /* jmp 0x9512 */

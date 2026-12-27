@@ -44,7 +44,7 @@ const wchar_t *const kOffOn[2] = {L"Off", L"On"};
 
 const ParamDesc kParams[P_COUNT] = {
     {L"Language", L"&Language:", 0, 5, 0, kLangNames, L"The language the voice speaks."},
-    {L"Speed", L"&Speed in percent (37 to 364):", 37, 364, 100, NULL,
+    {L"Speed", L"&Speed in percent (13 to 549):", 13, 549, 100, NULL,
      L"The speaking speed. 100 is the engine's normal speed."},
     {L"Pitch", L"&Pitch in hertz (43 to 600):", 43, 600, 80, NULL,
      L"The base pitch of the voice. 80 is the engine's normal male voice."},
@@ -171,11 +171,11 @@ int change(Session *s, int param, int value)
 }
 
 // SAPI rate -10..10: three times slower to three times faster than the voice's own
-// speed, as far as the engine goes (37 to 364 percent of its normal speed)
+// speed, as far as the engine goes (13 to 549 percent of its normal speed, about 20 to 960 wpm)
 int set_rate(Session *s, int rate)
 {
     double f = pow(3.0, tts::clamp(rate, -10, 10) / 10.0);
-    return change(s, KGD_SPEED, tts::clamp((int)(s->speed * f + 0.5), 37, 364));
+    return change(s, KGD_SPEED, tts::clamp((int)(s->speed * f + 0.5), 13, 549));
 }
 
 // SAPI pitch: 24 steps to the octave

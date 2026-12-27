@@ -82,7 +82,7 @@ ENGINE_OBJ = src/kg_kngmm_1.o \
   src/kg_kgmdut_1_06.o \
   src/kg_kgmdut_1_07.o \
   src/kg_kgmdut_1_08.o
-RUNTIME_OBJ = src/kgmm.o src/kg_rt.o src/kg_alu.o src/kg_image.o
+RUNTIME_OBJ = src/kgmm.o src/kg_rt.o src/kg_alu.o src/kg_image.o src/kg_rs.o
 OBJ = $(ENGINE_OBJ) $(RUNTIME_OBJ)
 
 all: libkgmm.a kgmm_say
